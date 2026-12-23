@@ -1,24 +1,10 @@
 {
   "name": "travel-companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Работа с приложением Travel Companion (поездки, брони, чек-листы, отзывы) через MCP-коннектор и скилл.",
-  "author": { "name": "Emil" },
+  "author": {
+    "name": "Emil"
+  },
   "homepage": "https://travel-companion.cloud.run",
-  "repository": "https://github.com/emilsa-cyber/travel-companion",
-  "userConfig": {
-    "api_key": {
-      "type": "string",
-      "title": "Ключ API Travel Companion",
-      "description": "Создайте в приложении: меню пользователя → «API & Claude MCP» → Create key. Начинается с tc_prod_ (или tc_test_ для тестового сайта).",
-      "sensitive": true,
-      "required": true
-    },
-    "base_url": {
-      "type": "string",
-      "title": "Адрес приложения",
-      "description": "Оставьте по умолчанию для production. Тестовый сайт: https://travel-companion-sandbox-ba5exr26ia-uc.a.run.app",
-      "default": "https://travel-companion.cloud.run",
-      "required": false
-    }
-  }
+  "repository": "https://github.com/emilsa-cyber/travel-companion"
 }
