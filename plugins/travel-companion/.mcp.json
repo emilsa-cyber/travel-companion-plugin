@@ -2,10 +2,7 @@
   "mcpServers": {
     "travel-companion": {
       "type": "http",
-      "url": "${user_config.base_url}/mcp",
-      "headers": {
-        "Authorization": "Bearer ${user_config.api_key}"
-      }
+      "url": "https://travel-companion.cloud.run/mcp"
     }
   }
 }
