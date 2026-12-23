@@ -1,0 +1,14 @@
+{
+  "name": "emil-travel",
+  "owner": {
+    "name": "Emil"
+  },
+  "plugins": [
+    {
+      "name": "travel-companion",
+      "source": "./plugins/travel-companion",
+      "description": "Travel Companion: MCP-коннектор и скилл для просмотра и ведения поездок, броней, чек-листов и отзывов."
+    }
+  ],
+  "description": "Плагин Travel Companion для Claude"
+}
