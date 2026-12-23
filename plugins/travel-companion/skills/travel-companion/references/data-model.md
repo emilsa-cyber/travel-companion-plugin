@@ -1,4 +1,4 @@
-# Модель данных Travel Companion (v0.9.6)
+# Модель данных Travel Companion (v1.2)
 
 ## Поездка (`trips`)
 `id`, `name`, `dest`, `start`, `end` (ГГГГ-ММ-ДД или ""), `notes` (до 5000), `groupId` (id группы расходов или null для личной), `visibility` (`private` | `group`, ставит сервер), `ownerId`, `createdAt`, `updated`.
@@ -6,7 +6,7 @@
 
 ## Пункт плана / бронь (`items`)
 Обязательные при создании: `tripId`, `kind`, `title`.
-- `kind`: flight, hotel, transport, museum, activity, food, note
+- `kind`: flight, hotel, transport, museum, activity, food, shopping, other, note
 - `status`: booked, planned, idea, superseded, cancelled
 - `date`, `time`, `endDate`, `endTime`: ГГГГ-ММ-ДД, ЧЧ:ММ
 - `place` (до 300), `localPlace` (название на местном языке), `code` (код брони или номер рейса, до 100), `provider` (до 160), `price` (строка до 80, с валютой), `link` (https, до 2048), `notes` (до 5000)
@@ -23,5 +23,5 @@
 ## Прочее
 - Коллекции чтения `tc_list`/`tc_get`: trips, items, checks, attachments (метаданные), syncLogs.
 - Пагинация: `pageToken` из ответа, ответ до ~950 КБ.
-- Корзина: 30 дней, `tc_restore` по `trashIds` из ответа `tc_delete`.
+- Корзина: хранится без срока, `tc_restore` по `trashIds` из ответа `tc_delete`.
 - Права ключа: `read`, `write`, `delete`; удаление только у админа или владельца записи.
