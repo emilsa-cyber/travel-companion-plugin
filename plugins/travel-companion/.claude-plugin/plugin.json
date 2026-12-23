@@ -1,10 +1,10 @@
 {
   "name": "travel-companion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Работа с приложением Travel Companion (поездки, брони, чек-листы, отзывы) через MCP-коннектор и скилл.",
   "author": {
     "name": "Emil"
   },
   "homepage": "https://travel-companion.cloud.run",
-  "repository": "https://github.com/emilsa-cyber/travel-companion"
+  "repository": "https://github.com/emilsa-cyber/travel-companion-plugin"
 }
