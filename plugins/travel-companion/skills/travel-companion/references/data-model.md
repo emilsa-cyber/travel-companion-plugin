@@ -1,4 +1,4 @@
-# Модель данных Travel Companion (v1.2)
+# Модель данных Travel Companion (v1.6)
 
 ## Поездка (`trips`)
 `id`, `name`, `dest`, `start`, `end` (ГГГГ-ММ-ДД или ""), `notes` (до 5000), `groupId` (id группы расходов или null для личной), `visibility` (`private` | `group`, ставит сервер), `ownerId`, `createdAt`, `updated`.
@@ -17,6 +17,18 @@
 ## Чек-лист (`checks`)
 `tripId`, `group` (до 60), `text` (до 300), `note` (до 1000), `done`, `order` (целое, 0..4102444800000). Пакет до 100.
 
+## Расход (`expenses`)
+- Ввод: `id` или `sourceKey`, `groupId` | `tripId` | `sourceItemId`, `description` (до 120), `amount` (число, копеек не больше, чем есть в валюте), `currency` (код ISO), `category`, `date` (ГГГГ-ММ-ДД), `notes` (до 200).
+- `category`: general, food, groceries, housing, utilities, travel, transport, entertainment.
+- Кто платил: `payerId` или `payers: [{ userId, amount }]`, сумма равна `amount`.
+- Как делить: `splitWith: [userId]` поровну, либо `splitMode` (exact, percentage, shares) и `splits: [{ userId, value }]`.
+- `groupId: null`: расход без группы, нужны `splitWith` или `splits`, пользователь должен в нём участвовать.
+- В ответах: `splits[].amount` доля в валюте расхода, `fxSnapshot` курс на момент записи, `isSettlement: true` возврат долга, `comments`.
+- У возврата долга меняются только сумма, валюта, дата и заметка.
+
+## Группа расходов
+`name` (до 80), `type`: roommates, trip, family, couple, other. `baseCurrency` выбирается один раз при создании. `simplifyDebts`, `addMemberIds`, `removeMemberIds`. Баланс участника больше нуля: ему должны; меньше нуля: он должен.
+
 ## Отзывы (`feedback`)
 `kind`: bug, idea, other. `section`: travel, expenses, manage, other. `path`: экран, например `/expenses/#g-abc`. `text` до 4000. Статусы: new, seen, done; `note` до 2000 (только админ).
 
@@ -24,4 +36,4 @@
 - Коллекции чтения `tc_list`/`tc_get`: trips, items, checks, attachments (метаданные), syncLogs.
 - Пагинация: `pageToken` из ответа, ответ до ~950 КБ.
 - Корзина: хранится без срока, `tc_restore` по `trashIds` из ответа `tc_delete`.
-- Права ключа: `read`, `write`, `delete`; удаление только у админа или владельца записи.
+- Права ключа: `read`, `write`, `delete`. Поездку удаляет её владелец или админ, расход любой участник группы.
