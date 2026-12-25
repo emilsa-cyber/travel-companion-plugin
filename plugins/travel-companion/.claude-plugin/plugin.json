@@ -1,7 +1,7 @@
 {
   "name": "travel-companion",
-  "version": "0.3.0",
-  "description": "Работа с приложением Travel Companion (поездки, брони, чек-листы, отзывы) через MCP-коннектор и скилл.",
+  "version": "0.4.0",
+  "description": "Работа с приложением Travel Companion (поездки, брони, чек-листы, расходы, отзывы) через MCP-коннектор и скилл.",
   "author": {
     "name": "Emil"
   },
