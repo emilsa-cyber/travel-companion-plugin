@@ -27,7 +27,7 @@ description: Работа с приложением Travel Companion через 
 | Задача к поездке (чек-ин, виза, K-ETA, страховка, отменить бронь) | Чек-лист: `tc_upsert_checks` |
 | Оплата, чек, доли участников | `tc_upsert_expenses` (для брони передай `sourceItemId`), возврат долга — `tc_settle_up` |
 | Обсуждение конкретного чека или разбивки суммы | `tc_add_expense_comment` |
-| Баг или идея по самому приложению | `tc_add_feedback` |
+| Баг, улучшение или идея по самому приложению | Если есть доступ к GitHub (`emilsa-cyber/travel-companion`) — сразу в GitHub Issues (`gh issue create`, без PR); иначе — во входящие приложения через `tc_add_feedback` |
 
 > **Приватность дневника:** через MCP доступны **только общие записи** (`private: false`). Личные записи (`private: true`) никогда не отдаются, не создаются, не редактируются, не удаляются, не показываются в `trash/` и не восстанавливаются через MCP — даже для автора и администратора. Если пользователь просит сохранить личную/секретную запись, предупреди об этом и предложи добавить её прямо в приложении.
 
@@ -120,4 +120,4 @@ description: Работа с приложением Travel Companion через 
 - **«Кто кому должен?»**: `tc_list_expense_groups`, поле `debts` группы, кратко с именами.
 - **«Что изменилось?»**: `tc_changes` с прошлым `readTime` и/или `tc_list_diary` по нужной дате.
 - **«Верни удалённое»**: `tc_list_trash` → `tc_restore` (`dryRun: true` → подтверждение → `dryRun: false`).
-- **«Разбор отзывов»**: `tc_list_feedback` (`status: "open"`), сгруппируй по `kind`; после исправления `tc_update_feedback` (`status: "done"`, `note`, только админ).
+- **«Разбор отзывов»**: `tc_feedback` работает как входящий ящик; вызови `tc_list_feedback` (`status: "open"`), сгруппируй по `kind`. Если есть доступ к GitHub (`emilsa-cyber/travel-companion`), перенеси нужные пункты в GitHub Issues с меткой `from-feedback` и закрой отзыв через `tc_update_feedback` (`status: "done"`, в `note` укажи `Перенесено в Issue #<N>` или `Исправлено в PR #<P>`, только админ).
