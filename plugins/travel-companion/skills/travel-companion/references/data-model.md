@@ -54,7 +54,7 @@
 - У возврата долга меняются только сумма, валюта, дата и заметка.
 
 ## Группа расходов
-`name` (до 80), `type`: `roommates`, `trip`, `family`, `couple`, `other`. `baseCurrency` выбирается один раз при создании. `simplifyDebts`, `addMemberIds`, `removeMemberIds`. Баланс > 0: участнику должны; < 0: он должен.
+`name` (до 80), `type`: `roommates`, `trip`, `family`, `couple`, `other`. `baseCurrency` выбирается один раз при создании. `simplifyDebts`, `addMemberIds`, `removeMemberIds`, `wallets` (общие кошельки взрослых и детей). `singleParty: true` — группа из 1 человека или 1 общего кошелька (режим учёта расходов без перерасчётов). Баланс > 0: участнику должны; < 0: он должен.
 
 ## Корзина (`trash`)
 - `tc_list_trash` возвращает `{ trash: [{ id, originalCollection, originalId, tripId, tripName, groupId, groupName, amount?, currency?, label, ownerId, deletedBy, deletedAt }] }` (включая `originalCollection: "diary"` для общих записей; приватные записи скрыты от MCP/PAT).
