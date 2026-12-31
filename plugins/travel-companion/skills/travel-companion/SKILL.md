@@ -64,6 +64,7 @@ description: Работа с приложением Travel Companion через 
 | Задача | Инструмент |
 |---|---|
 | Группы расходов, участники, `singleParty`, балансы, `debts`, привязанные поездки, контакты | `tc_list_expense_groups` |
+| Все группы, в том числе те, где пользователь не участник (только администратор; лишь просмотр, пометка `notMember`) | `tc_list_expense_groups` с `all: true`, затем `tc_list_expenses` с `groupId` |
 | Список расходов и возвратов (`tripId`, `groupId`, `sourceItemId`, `userId`, `payerId`, `category`, `dateFrom`, `dateTo`, `query`) | `tc_list_expenses` |
 | Добавить или изменить расходы, до 50 за раз | `tc_upsert_expenses` |
 | Записать возврат долга (`fromUserId`, `toUserId`, `amount`, `groupId` или `tripId`, `date`, `paymentMethod`) | `tc_settle_up` |
