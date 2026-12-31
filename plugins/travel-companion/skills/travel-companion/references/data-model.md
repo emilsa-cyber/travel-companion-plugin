@@ -1,11 +1,15 @@
-# Модель данных Travel Companion (v1.11)
+# Модель данных Travel Companion (v1.14)
 
 ## Поездка (`trips`)
 `id`, `name`, `dest`, `start`, `end` (`ГГГГ-ММ-ДД` или `""`), `notes` (до 5000 — только факты), `groupId` (id группы расходов или `null` для личной), `visibility` (`private` | `group`, ставит сервер), `ownerId`, `createdAt`, `updated`.
 - Группа привязывается через `groupId`; менять и отвязывать её может только владелец поездки или админ.
+- Смена или отвязка группы в `tc_upsert_trip` (и при `dryRun: true`, и при записи) возвращает:
+  - `warnings` (в корне ответа и в `operations[0]`): готовый текст на английском, пользователю перескажи по-русски;
+  - `operations[0].accessLoss`: `{ previousGroupId, previousGroupName, nextGroupId, nextGroupName, users: [{ id, name }] }`. `users` — кто потеряет доступ к поездке (без владельца ключа), при отвязке `nextGroupId` и `nextGroupName` равны `null`. Пустой `users` значит, что доступ никто не теряет, но старые ссылки-приглашения всё равно перестанут открывать поездку.
 - Фильтры `tc_list_trips`: `query` (по названию, направлению, заметкам), `groupId` (`null` — только личные), `startFrom`, `startTo`, `updatedSince`, `includeCounts` (`counts: { items, openChecks, diaryShared }`, без приватных записей).
 - `tc_get_trip`: `include` принимает `items`, `checks`, `attachments`, `diary` (только общие записи) и `expenses` (сводка по привязанной группе: `enabled`, `groupId`, `total`, `spentByCurrency`, `balances`, `debts`, `byCategory`).
-- `tc_check_trip` (`GET /api/v1/trips/:id/check`): возвращает `{ ok, summary: { errors, warnings, info, activeItems, openChecks }, hotelGaps, cancelBySoon, issues }`. Коды: `DATE_RANGE_INVALID`, `OUTSIDE_TRIP`, `HOTEL_OVERLAP`, `HOTEL_GAP`, `MISSING_TO_PLACE`, `MISSING_HOTEL_DETAILS`, `MISSING_BOOKING_CODE`, `CANCEL_BY_PAST`, `CANCEL_BY_SOON`, `POSSIBLE_DUPLICATE`, `BOOKED_WITHOUT_EXPENSE`, `OPEN_CHECKS`.
+- `tc_check_trip` (`GET /api/v1/trips/:id/check`): возвращает `{ ok, summary: { errors, warnings, info, activeItems, openChecks }, hotelGaps, cancelBySoon, issues }`. Коды: `DATE_RANGE_INVALID`, `OUTSIDE_TRIP`, `HOTEL_OVERLAP`, `HOTEL_GAP`, `MISSING_TO_PLACE`, `MISSING_HOTEL_DETAILS`, `MISSING_BOOKING_CODE`, `CANCEL_BY_PAST`, `CANCEL_BY_SOON`, `POSSIBLE_DUPLICATE`, `BOOKED_WITHOUT_EXPENSE`, `BOOKING_PRICE_CHANGED`, `OPEN_CHECKS`.
+  - `BOOKING_PRICE_CHANGED` (`warning`): цена брони (`itemIds`) изменилась после записи её расхода; старая и новая цена и id расхода указаны в `message`. Проверяются только расходы группы, привязанной к поездке. Сигнала нет, если сумма и валюта расхода уже равны новой цене, цену очистили, бронь отменена или заменена.
 - В `tc_upsert_trip` можно передать `diaryNote` (до 2000, на корне или внутри `trip`) и `localDate` (`ГГГГ-ММ-ДД`, ±1 день от UTC) — сохранится как общая запись `kind: "change"` в дневнике.
 - `tc_delete` на `trips` с `cascade: true` удаляет связанные `items`, `checks`, `attachments` и `diary` (`childCounts.diary`). Приватные записи дневника маскируются в предпросмотре как `(private diary entry)` и не попадают в `trash/` через MCP/PAT.
 
@@ -19,7 +23,7 @@
   - `toPlace` (до 300): точка прибытия для `flight`/`transport` (для карты и такси по прилёте).
   - `localPlace` (до 300): название/адрес на местном языке для карточки такси.
   - Координаты в API не передаются — сервер геокодирует адреса через OpenStreetMap.
-- Детали: `code` (код брони или номер рейса, до 100), `provider` (до 160), `price` (строка до 80 с валютой), `link` (`https://…`, до 2048), `notes` (до 5000 — только факты).
+- Детали: `code` (код брони; номер рейса, только если кода брони нет; до 100), `provider` (до 160), `price` (строка до 80 с валютой), `link` (`https://…`, до 2048), `notes` (до 5000 — только факты).
 - Управление: `done` (булево), `cancelBy` (`ГГГГ-ММ-ДД`), `supersedesId`, `sourceKey` (до 200, ключ идемпотентности), `hasAttachment`, `qrData` (до 1500).
 - Дневник изменений: `diaryNote` (до 2000, на элементе или на корне для одиночной правки) и `localDate` (`ГГГГ-ММ-ДД`, ±1 день от UTC; для `/api/v1/push` и `/api/v1/delete` также заголовок `X-Local-Date`). Поле `changeNote` (до 400) **устарело** — используй `diaryNote` или `tc_add_diary_entry`.
 - Неизменяемые: `id`, `tripId`, `ownerId`, `createdAt`.
@@ -46,6 +50,11 @@
 - `category`: `general`, `food`, `groceries`, `housing`, `utilities`, `travel`, `transport`, `entertainment`.
 - Кто платил: `payerId` или `payers: [{ userId, amount }]` (сумма равна `amount`).
 - Как делить: `splitWith: [userId]` поровну, либо `splitMode` (`exact`, `percentage`, `shares`) и `splits: [{ userId, value }]`.
+- `sourcePriceSnapshot` (только в ответах, передавать его нельзя): цена брони на момент записи расхода. `text` — цена как в брони; `amount` и `currency` есть, только когда цена читается однозначно (`960 ILS`, но не `от 900 до 1000`).
+  - Ставится сервером, когда новый расход создан с `sourceItemId`, а у брони заполнена `price`. У расходов, записанных до `1.14.0`, снимка может не быть, тогда нет и сигнала `BOOKING_PRICE_CHANGED`.
+  - Правки названия, даты, долей и заметки снимок не меняют.
+  - Обновляется до текущей цены брони, когда в `tc_upsert_expenses` переданы `id`, тот же `sourceItemId` и новая `amount` (при смене валюты ещё и `currency`). С прежней суммой снимок не обновится и сигнал останется.
+- `sourceItemId` задаётся только при создании; у брони может быть один расход (`BOOKING_HAS_EXPENSE` возвращает `expenseId` существующего).
 - `groupId: null`: расход без группы, нужны `splitWith` или `splits`, пользователь должен в нём участвовать.
 - Фильтры `tc_list_expenses`: `ids`, `groupId`, `tripId`, `sourceItemId`, `userId`, `payerId`, `category` (или `settlement`), `dateFrom`, `dateTo`, `query`, `includeSettlements`.
 - `tc_settle_up`: `fromUserId`, `toUserId`, `amount`, `currency` (обязателен без `groupId`/`tripId`), `groupId` или `tripId`, `date` (`ГГГГ-ММ-ДД`, по умолчанию сегодня), `paymentMethod`, `notes`.
